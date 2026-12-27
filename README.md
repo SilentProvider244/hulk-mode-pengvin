@@ -1,6 +1,8 @@
 # Hulk Mode for PengVIn (a port)
 
-**This is a port, not our own mod.** Hulk Mode is part of **[Riptide](https://github.com/Dev-gu/Riptide) by [Dev-gu](https://github.com/Dev-gu)**: the moves, powers, poses and sounds are theirs. Riptide builds on **[Kerosene](https://github.com/ACDevkit/Kerosene) by ACDevkit** and its contributors. This repository takes Hulk Mode out of Riptide 1.26.1 and makes it run on Linux with PengVIn, on its own and next to Kerosene. If you like it, give Riptide a star.
+**This is a port, not our own mod.** Hulk Mode is part of **Riptide by Dev-gu**: the moves, powers, poses and sounds are theirs. Riptide builds on **Kerosene by ACDevkit** and its contributors. This repository takes Hulk Mode out of Riptide 1.26.1 and makes it run on Linux with PengVIn, on its own and next to Kerosene.
+
+English and German, following the language of the system.
 
 | | Keyboard (US layout) | Controller |
 |---|---|---|
@@ -41,9 +43,9 @@ You need Rust and GCC. `cargo test --release` runs the tests.
 
 ## Credits and licences
 
-- **[Riptide](https://github.com/Dev-gu/Riptide)** by Dev-gu, MIT: Hulk Mode itself, `riptide/` and `sounds/` ([licence](licenses/LICENSE-Riptide.txt)).
-- **[Kerosene](https://github.com/ACDevkit/Kerosene)** by ACDevkit and contributors, MIT: `upstream/`, and the PengVIn port of Kerosene that `compat/` and `src/` come from ([licence](licenses/LICENSE-Kerosene.txt)).
-- **[VI Emotes](https://github.com/skicarver522/VI-Emotes)** contributors, MIT: the pose engine, notice kept in `riptide/vip_pose_core.hpp`.
+- **Riptide** by Dev-gu, MIT: Hulk Mode itself, `riptide/` and `sounds/` ([licence](licenses/LICENSE-Riptide.txt)).
+- **Kerosene** by ACDevkit and contributors, MIT: `upstream/`, and the PengVIn port of Kerosene that `compat/` and `src/` come from ([licence](licenses/LICENSE-Kerosene.txt)).
+- **VI Emotes** contributors, MIT: the pose engine, notice kept in `riptide/vip_pose_core.hpp`.
 - **Sounds:** CC0 recordings mixed by Riptide, listed in [sounds/SOURCES.txt](sounds/SOURCES.txt).
 - **Port:** SilentProvider244.
 
