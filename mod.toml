@@ -1,0 +1,6 @@
+name = "Hulk Mode (Riptide port)"
+version = "1.26.1-pengvin.2"
+author = "Dev-gu (Riptide), ACDevkit (Kerosene)"
+description = "Port of Riptide's Hulk Mode: Insert or L3 + D-pad right turns you into the Hulk. Heavy hits, super jump, ground pound, thunderclap, hurling cars."
+library = "libhulk_mode.so"
+enabled = false
