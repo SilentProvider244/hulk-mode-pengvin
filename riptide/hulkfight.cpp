@@ -55,7 +55,7 @@ struct Victim { Ped who; bool owned = false, limp = false; Rig rig; float shown 
 struct Loose { Ped who; Rag body; int frames = 0, pushed = 0; } g_loose;
 // A car in his hands: where its model's own middle is from the middle of its underside, and how far off it was when he took it.
 struct Lifted { Vehicle e; bool owned = false, set = false; V middle, off; } g_car;
-struct Later { Ped who; double at; bool kill; };  // somebody he hit: hurt once they are flying (killed at once they don't fly)
+struct Later { Ped who; double at; bool kill; bool dealt = false; };  // somebody he hit: hurt once they are flying (killed at once they don't fly)
 std::vector<Later> g_later;
 
 // ---- falling without having jumped ----
@@ -283,6 +283,15 @@ void tickLater() {  // somebody killed on their feet never goes limp: first they
         Later& l = g_later[i];
         if (gone(l.who) || dead(l.who)) { g_later.erase(g_later.begin() + long(i)); continue; }
         if (!(g_now > l.at && (PED::IS_PED_RAGDOLL(l.who) || g_now > l.at + 1))) { ++i; continue; }
+        if (l.kill && superhuman::g_police && !l.dealt) {
+            // PengVIn: the blow itself has to kill. Somebody whose health was set to nothing first takes no more damage,
+            // and without that the game has no killer to look for.
+            PED::APPLY_DAMAGE_TO_PED(l.who, 10000, 0, g_me, FALSE, 0x5595784Fu);  // unarmed
+            if (g_o.blood) GRAPHICS::_ADD_BLOOD_POOLS_FOR_PED(l.who);
+            l.dealt = true, l.at = g_now + .4;
+            ++i;
+            continue;
+        }
         if (l.kill) kill(l.who);
         else ENTITY::SET_ENTITY_HEALTH(l.who, std::max(1, ENTITY::GET_ENTITY_HEALTH(l.who) * 55 / 100), g_me, FALSE, FALSE);
         g_later.erase(g_later.begin() + long(i));
