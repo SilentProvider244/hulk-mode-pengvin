@@ -39,7 +39,7 @@ dependencies = [
 
 [[package]]
 name = "hulk-mode"
-version = "1.26.1-pengvin.3"
+version = "1.26.1-pengvin.4"
 dependencies = [
  "cc",
  "object",

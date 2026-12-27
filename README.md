@@ -20,6 +20,8 @@ The powers work on foot with no weapon in hand. You cannot be hurt as the Hulk. 
 
 Keys and strength are in `hulk-mode.ini` in the mod's data folder (`mods/.pengvin/data/hulk-mode`), read when the game starts.
 
+The police react to the Hulk: people and cars he hits count as his doing. `polizei_reagiert = 0` in `hulk-mode.ini` leaves cars out of it, as in the original.
+
 > **This mod is designed to work on a NON-OFFICIAL port of GTA VI on PC.**
 > It may be unstable or not work properly.
 >
@@ -29,6 +31,7 @@ Keys and strength are in `hulk-mode.ini` in the mod's data folder (`mods/.pengvi
 
 - Only Hulk Mode, without Riptide's menu and its other powers.
 - A Linux library for PengVIn, for title build 1.0.2.1. VISE is not needed.
+- Hits on cars carry your name, so the police can react.
 - If the body goes missing or see-through, the mod brings it back by itself.
 
 ## Install

@@ -239,6 +239,7 @@ void loadSettings() {
     const auto num = [&](const std::string& k, int* v, int mn, int mx) { *v = number(ini.get(k, ""), *v, mn, mx), ini.seti(k, *v); };
     const auto on = [&](const char* k, bool* v) { int n = *v; num(k, &n, 0, 1), *v = n != 0; };
     for (int a = 0; a < aCount; ++a) num(std::string("taste_") + kBinds[a].ini, &g_key[a], 0, 255), num(std::string("pad_") + kBinds[a].ini, &g_pad[a], 0, 255);
+    on("polizei_reagiert", &superhuman::g_police);
     on("unverwundbar", &g_o.tough), on("druckwelle_beim_verwandeln", &g_o.transformWave), on("ohne_muetze", &g_o.noHat), on("stick_rennt", &g_o.run);
     on("autos", &f.cars), on("ansturm", &f.ram), on("koepfe", &f.heads), on("toedlich", &f.kills), on("dellen", &f.dents), on("blut", &f.blood);
     on("kamerawackeln", &f.shake), on("landung_wirft_um", &f.landing), on("risse", &f.cracks);

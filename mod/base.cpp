@@ -257,7 +257,9 @@ void dentCar(const Ped& me, const Entity& car, float force) {
     superhuman::guardFor(1.5);
     for (const Vehicle& o : game::nearbyVehicles(16.f, 12)) if (!(o == car)) shield(o, now);
     for (const Ped& o : game::nearbyPeds(6.f, 12)) shield(o, now);
-    FIRE::ADD_EXPLOSION(at, 0, kDentSize * force, FALSE, TRUE, kDentShake * force);
+    // PengVIn: the blast carries the Hulk's name, so the game can hold a wrecked car against him (hulk-mode.ini).
+    if (superhuman::g_police) FIRE::ADD_OWNED_EXPLOSION(me, at, 0, kDentSize * force, FALSE, TRUE, kDentShake * force);
+    else FIRE::ADD_EXPLOSION(at, 0, kDentSize * force, FALSE, TRUE, kDentShake * force);
     const bool right = l.x > 0, front = l.y > 0;
     const int corner = (front ? 0 : 2) + (right ? 1 : 0);  // 0 front left, 1 front right, 2 rear left, 3 rear right; 4 bonnet, 5 boot
     if (force > 0.9f) {
@@ -315,6 +317,7 @@ void tick() {
 }
 }  // namespace features
 namespace superhuman {
+bool g_police = true;
 void guardFor(double secs) { features::g_guardUntil = std::max(features::g_guardUntil, GetTickCount64() + uint64_t(secs * 1000.0)); }
 }  // namespace superhuman
 
