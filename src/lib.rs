@@ -15,6 +15,7 @@ pub mod pad;
 pub mod shipped;
 pub mod sound;
 pub mod text;
+pub mod turn;
 pub mod wide;
 
 // The C++ half calls these by name, so they carry `no_mangle`, and a cdylib would export
@@ -33,7 +34,7 @@ std::arch::global_asm!(
     ".hidden pv_uppercase, scriptRegister, scriptUnregister, setHookKey, showNotification",
     ".hidden vhshim_attach, vhshim_data_dir, vhshim_image, vhshim_in_script, vhshim_in_view",
     ".hidden vhshim_stopping, vhshim_title_dir, vhshim_utf8_to_wide, vhshim_wait, vhshim_wide_to_utf8",
-    ".hidden vhshim_window_size, hulk_sound, hulk_key_down",
+    ".hidden vhshim_window_size, hulk_sound, hulk_key_down, hulk_turn_asked, hulk_turn_key",
 );
 
 // The C++ is linked into the cdylib only, not into this crate's unit tests.
@@ -56,6 +57,10 @@ mod entry {
         callbacks: *mut ModCallbacks,
     ) -> bool {
         // SAFETY: forwarded directly from the host's ABI v1 entry call.
-        unsafe { hulk_start(host, callbacks) }
+        let ok = unsafe { hulk_start(host, callbacks) };
+        if ok && let Some(h) = crate::host::host() {
+            crate::turn::register(&h);
+        }
+        ok
     }
 }

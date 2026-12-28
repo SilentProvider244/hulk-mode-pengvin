@@ -272,13 +272,14 @@ void bleed(const Ped& e, bool lots) {
     PED::APPLY_PED_DAMAGE_PACK(e, util::joaat("Explosion_Large"), 0.f, 1.f);
     PED::APPLY_PED_DAMAGE_PACK(e, util::joaat("SCR_Torture"), 0.f, 1.f);
 }
-void kill(const Ped& who) {
+void kill(const Ped& who, const Ped& me) {
     if (gone(who) || dead(who)) return;
-    ENTITY::SET_ENTITY_HEALTH(who, 0, g_me, FALSE, FALSE);
-    PED::APPLY_DAMAGE_TO_PED(who, 10000, 0, g_me, FALSE, 0x5595784Fu);  // unarmed
+    ENTITY::SET_ENTITY_HEALTH(who, 0, me, FALSE, FALSE);
+    PED::APPLY_DAMAGE_TO_PED(who, 10000, 0, me, FALSE, 0x5595784Fu);  // unarmed
     if (g_o.blood) GRAPHICS::_ADD_BLOOD_POOLS_FOR_PED(who);
 }
-void tickLater() {  // somebody killed on their feet never goes limp: first they fly, then it does what it does
+// PengVIn: `me` is this frame's body. g_me is only set by a move, so after the shockwave of the change it was nobody, or the last Hulk.
+void tickLater(const Ped& me) {  // somebody killed on their feet never goes limp: first they fly, then it does what it does
     for (size_t i = 0; i < g_later.size();) {
         Later& l = g_later[i];
         if (gone(l.who) || dead(l.who)) { g_later.erase(g_later.begin() + long(i)); continue; }
@@ -286,14 +287,14 @@ void tickLater() {  // somebody killed on their feet never goes limp: first they
         if (l.kill && superhuman::g_police && !l.dealt) {
             // PengVIn: the blow itself has to kill. Somebody whose health was set to nothing first takes no more damage,
             // and without that the game has no killer to look for.
-            PED::APPLY_DAMAGE_TO_PED(l.who, 10000, 0, g_me, FALSE, 0x5595784Fu);  // unarmed
+            PED::APPLY_DAMAGE_TO_PED(l.who, 10000, 0, me, FALSE, 0x5595784Fu);  // unarmed
             if (g_o.blood) GRAPHICS::_ADD_BLOOD_POOLS_FOR_PED(l.who);
             l.dealt = true, l.at = g_now + .4;
             ++i;
             continue;
         }
-        if (l.kill) kill(l.who);
-        else ENTITY::SET_ENTITY_HEALTH(l.who, std::max(1, ENTITY::GET_ENTITY_HEALTH(l.who) * 55 / 100), g_me, FALSE, FALSE);
+        if (l.kill) kill(l.who, me);
+        else ENTITY::SET_ENTITY_HEALTH(l.who, std::max(1, ENTITY::GET_ENTITY_HEALTH(l.who) * 55 / 100), me, FALSE, FALSE);
         g_later.erase(g_later.begin() + long(i));
     }
 }
@@ -1045,7 +1046,7 @@ void wave(const Ped& me, const char* what, float reach, float strong, bool onlyA
 void tick(const Ped& me, double now, float dt, float stand, const In& in) {
     g_now = now;
     dt = clampf(dt * world::speed(), 0, .05f);
-    tickLater(), tickLoose(dt);
+    tickLater(me), tickLoose(dt);
     if (g_phase == Phase::Move && (!(me == g_me) || dead(me) || PED::IS_PED_IN_ANY_VEHICLE(me, FALSE, FALSE, FALSE) || len(sub(game::coords(me), g_put)) > 6.f + (g_jump.on ? 6.f : 0))) {
         util::log("hulk: %s cut off at %.2f s", kHulk[g_f.last].name, g_f.t);
         stop();

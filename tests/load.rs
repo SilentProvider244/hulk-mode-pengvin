@@ -123,11 +123,16 @@ extern "C" fn natives_exists(_hash: u64) -> bool {
 
 const ME: [u64; 2] = [0x1111, 0x2222];
 const OTHER: [u64; 2] = [0x3333, 0x4444];
+/// The other one stands next to you in the game's list of people.
+static CROWD: AtomicUsize = AtomicUsize::new(0);
+static NEARBY: [u64; 8] = [0, 0, 1, 0, 0, OTHER[0], OTHER[1], 0];
 static HULK: AtomicUsize = AtomicUsize::new(0);
 static HIDDEN: AtomicUsize = AtomicUsize::new(0);
 static CLEAR: AtomicUsize = AtomicUsize::new(0);
 static GONE: AtomicUsize = AtomicUsize::new(0);
 static ASKED: Mutex<Vec<u64>> = Mutex::new(Vec::new());
+/// Who each blow came from.
+static BLOWS: Mutex<Vec<[u64; 2]>> = Mutex::new(Vec::new());
 static CALLS: Mutex<std::collections::BTreeMap<u64, u32>> = Mutex::new(std::collections::BTreeMap::new());
 static AT: Mutex<[f32; 3]> = Mutex::new([100.0, 200.0, 31.7]);
 const KYLE: &str = "cs_kyle_monster";
@@ -138,6 +143,14 @@ unsafe extern "C" fn natives_invoke(hash: u64, args: *const u64, n: usize, out: 
     // SAFETY: the mod lends `args` for this call.
     let a = if n == 0 { &[][..] } else { unsafe { std::slice::from_raw_parts(args, n) } };
     let f = |x: f32| u64::from(x.to_bits());
+    if hash == 0x29C0E72B968EA831 {
+        BLOWS.lock().unwrap().push([a[4], a[5]]);
+    }
+    if hash == 0x8173B594DC070A03 && CROWD.load(SeqCst) != 0 {
+        // GET_PED_NEARBY_PEDS: the game's array, one entry.
+        // SAFETY: the mod's own buffer for the array's address.
+        unsafe { (a[2] as *mut u64).write(NEARBY.as_ptr() as u64) };
+    }
     let v = |p: [f32; 3]| [f(p[0]) | f(p[1]) << 32, f(p[2])];
     let of = |i: usize| f32::from_bits((a.get(i / 2).copied().unwrap_or(0) >> (32 * (i % 2))) as u32);
     let first = [a.first().copied().unwrap_or(0), a.get(1).copied().unwrap_or(0)];
@@ -227,8 +240,9 @@ unsafe extern "C" fn memory_read(_addr: usize, _out: *mut u8, _len: usize) -> bo
 unsafe extern "C" fn memory_write(_addr: usize, _data: *const u8, _len: usize) -> bool {
     false
 }
-extern "C" fn memory_is_readable(_addr: usize, _len: usize) -> bool {
-    false
+extern "C" fn memory_is_readable(addr: usize, len: usize) -> bool {
+    let list = NEARBY.as_ptr() as usize;
+    addr >= list && addr + len <= list + size_of_val(&NEARBY)
 }
 unsafe extern "C" fn memory_find_pattern(_start: usize, _len: usize, _pattern: Utf8) -> usize {
     0
@@ -277,6 +291,28 @@ extern "C" fn input_window_focused() -> bool {
 }
 
 /// A full ABI v1 `HostApi`: every unused sub-table points at `trap`.
+static ACTION: Mutex<Option<(String, u8, u8, pengvin_mod::actions::ActionFn, usize)>> = Mutex::new(None);
+unsafe extern "C" fn action_register(_: usize, desc: *const pengvin_mod::actions::ActionDesc) -> u32 {
+    // SAFETY: the mod lends `desc` for this call.
+    let d = unsafe { &*desc };
+    let id = unsafe { d.id.text(64) }.unwrap().to_owned();
+    *ACTION.lock().unwrap() = Some((id, d.default_key.vk, d.default_key.modifiers, d.callback.unwrap(), d.user));
+    7
+}
+unsafe extern "C" fn action_is_down(_: usize, _: u32) -> bool {
+    false
+}
+unsafe extern "C" fn action_binding(_: usize, id: u32, key: *mut pengvin_mod::actions::KeyChord, _: *mut pengvin_mod::actions::PadChord) -> bool {
+    // SAFETY: the mod's own out pointer.
+    unsafe { key.write(pengvin_mod::actions::KeyChord::new(b'J', 1)) };
+    id == 7
+}
+unsafe extern "C" fn action_format(_: usize, _: u32, buf: *mut u8, cap: usize) -> usize {
+    let name = b"Ctrl+J";
+    // SAFETY: `buf` has `cap` bytes.
+    unsafe { buf.copy_from_nonoverlapping(name.as_ptr(), name.len().min(cap)) };
+    name.len()
+}
 fn mock_host_api(
     timestamp: u32,
     image: usize,
@@ -329,6 +365,13 @@ fn mock_host_api(
             pointer_pos: input_pointer_pos,
             set_cursor_visible: input_set_cursor_visible,
             window_focused: input_window_focused,
+        });
+        (&raw mut (*p).actions).write(pengvin_mod::actions::ActionsApi { ctx: 0, register: action_register });
+        (&raw mut (*p).actions_ext).write(pengvin_mod::actions::ActionsExtApi {
+            ctx: 0,
+            is_down: action_is_down,
+            get_binding: action_binding,
+            format_binding: action_format,
         });
         (&raw mut (*p).code.ctx).write(0);
         (&raw mut (*p).audio.clip_play_pcm).write(clip_pcm);
@@ -749,7 +792,13 @@ fn it_loads_hooks_and_plays_the_hulk_in_a_street_of_the_tests_own() {
     run(10);
     press(0x2D, false);
     run(60);
-    let kyle = *ASKED.lock().unwrap().first().unwrap_or_else(|| panic!("Insert did nothing: {}", log_lines()));
+    assert!(ASKED.lock().unwrap().is_empty(), "Insert is VISE's");
+    let (id, vk, mods, fire, arg) = ACTION.lock().unwrap().clone().expect("no hotkey registered");
+    assert_eq!((id.as_str(), vk, mods), ("hulk", b'G', pengvin_mod::input::MOD_CTRL | pengvin_mod::input::MOD_SHIFT));
+    // SAFETY: the callback PengVIn would call.
+    unsafe { fire(arg, 7) };
+    run(70);
+    let kyle = *ASKED.lock().unwrap().first().unwrap_or_else(|| panic!("the hotkey did nothing: {}", log_lines()));
     // The pad's way: L3 and the d-pad's right, which the title doesn't get.
     let asked = ASKED.lock().unwrap().len();
     PAD.store(0x40 | 0x1000_0000, SeqCst);
@@ -772,8 +821,14 @@ fn it_loads_hooks_and_plays_the_hulk_in_a_street_of_the_tests_own() {
     PAD.store(NO_PAD, SeqCst);
 
     // Now he is there: every one of his moves, pressed one after the other.
+    CROWD.store(1, SeqCst);
     HULK.store(kyle as usize, SeqCst);
-    run(60);
+    run(150);
+    CROWD.store(0, SeqCst);
+    // The shockwave of the change is his doing, before he has made any move.
+    let blows = BLOWS.lock().unwrap().clone();
+    assert!(!blows.is_empty(), "the shockwave hit nobody: {}", log_lines());
+    assert!(blows.iter().all(|&b| b == ME), "blows from {blows:x?}");
     for key in [b'X', 0x20, b'Z', b'Y', b'B', b'T', b'G', b'U', b'X', b'X'] {
         press(key, true);
         run(8);

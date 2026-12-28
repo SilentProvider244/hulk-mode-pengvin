@@ -14,7 +14,7 @@ namespace util { void finishWrites(); }
 
 namespace {
 constexpr char kJson[] = "{\"name\":\"Hulk Mode\",\"author\":\"Dev-gu (Riptide), ACDevkit\",\"version\":\"" HULK_VERSION
-                         "\",\"description\":\"Turn into the Hulk: heavy hits, super jump, ground pound, thunderclap. Insert, or L3 + D-pad right.\"}";
+                         "\",\"description\":\"Turn into the Hulk: heavy hits, super jump, ground pound, thunderclap. Ctrl+Shift+G, or L3 + D-pad right.\"}";
 struct Metadata { char bytes[sizeof kJson - 1]; };
 constexpr Metadata metadata() {
     Metadata m{};
@@ -30,7 +30,7 @@ void uiMain() {
     started = true;
     srand(GetTickCount());
     hulk::loadSettings();
-    util::log("v%s ready: Insert, or L3 + d-pad right, turns you into the Hulk", HULK_VERSION);
+    util::log("v%s ready: Ctrl+Shift+G (PengVIn's hotkeys), or L3 + d-pad right, turns you into the Hulk", HULK_VERSION);
     double last = util::now();
     for (;;) {
         const double now = util::now();

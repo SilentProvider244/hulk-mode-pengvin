@@ -6,7 +6,7 @@ English and German, following the language of the system.
 
 | | Keyboard (US layout) | Controller |
 |---|---|---|
-| Change and back | Insert | L3 + D-pad right |
+| Change and back | Ctrl+Shift+G | L3 + D-pad right |
 | Hit (hold: keep going) | Left mouse button or X | Square / X |
 | Super jump | Space | Cross / A |
 | Grab and fling | Y | Triangle / Y |
@@ -18,9 +18,11 @@ English and German, following the language of the system.
 
 The powers work on foot with no weapon in hand. You cannot be hurt as the Hulk. You cannot change in a vehicle, and you should not change in the middle of a mission: it expects its own character.
 
-Keys and strength are in `hulk-mode.ini` in the mod's data folder (`mods/.pengvin/data/hulk-mode`), read when the game starts.
+The key for changing is a PengVIn hotkey: change it in PengVIn's settings under Hotkeys. The other keys and the strength are in `hulk-mode.ini` in the mod's data folder (`mods/.pengvin/data/hulk-mode`), read when the game starts.
 
-The police react to the Hulk: people and cars he hits count as his doing. `polizei_reagiert = 0` in `hulk-mode.ini` leaves cars out of it, as in the original.
+The police react to the Hulk: people and cars he hits count as his doing. `polizei_reagiert = 0` in `hulk-mode.ini` leaves only the cars out of it, as in the original. People he hits still count.
+
+While you are the Hulk, his moves use X, Y, B, Z, T, G, U, Space and the D-pad, so another mod on one of those keys can react too. A menu that leaves the title's window in focus, such as Kerosene's, does not stop his moves: change back before you use it.
 
 > **This mod is designed to work on a NON-OFFICIAL port of GTA VI on PC.**
 > It may be unstable or not work properly.
@@ -31,6 +33,7 @@ The police react to the Hulk: people and cars he hits count as his doing. `poliz
 
 - Only Hulk Mode, without Riptide's menu and its other powers.
 - A Linux library for PengVIn, for title build 1.0.2.1. VISE is not needed.
+- The key for changing is Ctrl+Shift+G instead of a menu entry.
 - Hits on cars carry your name, so the police can react.
 - If the body goes missing or see-through, the mod brings it back by itself.
 
@@ -48,7 +51,9 @@ You need Rust and GCC. `cargo test --release` runs the tests.
 
 - **Riptide** by Dev-gu, MIT: Hulk Mode itself, `riptide/` and `sounds/` ([licence](licenses/LICENSE-Riptide.txt)).
 - **Kerosene** by ACDevkit and contributors, MIT: `upstream/`, and the PengVIn port of Kerosene that `compat/` and `src/` come from ([licence](licenses/LICENSE-Kerosene.txt)).
-- **VI Emotes** contributors, MIT: the pose engine, notice kept in `riptide/vip_pose_core.hpp`.
+- **VI Emotes** contributors, MIT: the pose engine, ([licence](licenses/LICENSE-VI-Emotes.txt)).
+- **ViceHook** by Ethan Aldrich, MIT: the SDK headers in `upstream/sdk/vicehook` ([licence](licenses/LICENSE-ViceHook.txt)). Its native names come from the GTA VI NativeDB, CC BY 4.0 ([notice](licenses/NOTICE-ViceHook.txt)).
+- **pengvin-mod** by the PengVIn contributors, MIT: `crates/pengvin-mod` ([licence](licenses/LICENSE-pengvin-mod.txt)).
 - **Sounds:** CC0 recordings mixed by Riptide, listed in [sounds/SOURCES.txt](sounds/SOURCES.txt).
 - **Port:** SilentProvider244.
 

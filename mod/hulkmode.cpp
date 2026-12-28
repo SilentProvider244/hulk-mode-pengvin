@@ -1,6 +1,7 @@
 // Hulk Mode (Riptide 1.26.1's hulk.cpp, MIT, (c) 2026 Dev-gu, ACDevkit and the Kerosene contributors): turning into Kyle's
 // monster (the story's cs_kyle_monster) and back, his buttons, and the cap that comes off. hulkfight.cpp has his moves.
-// PengVIn: without Riptide's menu. Keys and switches are in hulk-mode.ini, and turning into him has a key and a button.
+// PengVIn: without Riptide's menu. Keys and switches are in hulk-mode.ini. The key that turns you into him is a PengVIn
+// hotkey (src/turn.rs), Ctrl+Shift+G unless changed there; on a pad it is L3 + the d-pad's right.
 #include <cstdlib>
 #include "hulkfight.h"
 #include "kerosene.h"
@@ -8,6 +9,8 @@
 #include "superhuman.h"
 
 extern "C" bool hulk_key_down(int vk);  // src/api.rs
+extern "C" bool hulk_turn_asked();
+extern "C" int hulk_turn_key(char* out, int cap);
 
 namespace hulk {
 namespace {
@@ -27,7 +30,7 @@ struct Bind { const char* ini; int defKey, defPad; };
 const Bind kBinds[aCount] = {
     {"schlagen", 'X', VK_GAMEPAD_X}, {"sprung", VK_SPACE, VK_GAMEPAD_A}, {"schleudern", 'Y', VK_GAMEPAD_Y}, {"schaedel", 'B', VK_GAMEPAD_B},
     {"boden", 'Z', VK_GAMEPAD_DPAD_DOWN}, {"werfen", 'T', VK_GAMEPAD_DPAD_RIGHT}, {"klatschen", 'G', VK_GAMEPAD_DPAD_LEFT}, {"bruellen", 'U', VK_GAMEPAD_DPAD_UP},
-    {"verwandeln", 0x2D, VK_GAMEPAD_DPAD_RIGHT},  // Insert; on a pad together with L3
+    {"verwandeln", 0, VK_GAMEPAD_DPAD_RIGHT},  // on a pad together with L3; the key is PengVIn's hotkey
 };
 int g_key[aCount], g_pad[aCount];
 bool g_was[aCount];
@@ -126,6 +129,12 @@ void hatOff(const Ped& me, double now) {
     if (tries == 1 && !n) util::log("hulk: no hat on him (%zu pieces)", on.size());
 }
 
+// The key that turns him, as PengVIn has it now, and the pad's way.
+std::string turnWords(bool german) {
+    char key[64] = {};
+    const std::string k = hulk_turn_key(key, sizeof key) > 0 ? key : "";
+    return (k.empty() ? "" : k + (german ? " oder " : " or ")) + (german ? "L3 + Steuerkreuz rechts" : "L3 + D-pad right");
+}
 // A message in German on a German system, else in English.
 void say(const char* en, const char* de) {
     const char* l = nullptr;
@@ -141,7 +150,7 @@ void becomeNow() {
         say("The change didn't work (model not loaded)", "Verwandlung hat nicht geklappt (Modell nicht geladen)");
         return;
     }
-    say("HULK! Insert or L3 + D-pad right: back", "HULK! Einfg oder L3 + Steuerkreuz rechts: zurück");
+    say(("HULK! " + turnWords(false) + ": back").c_str(), ("HULK! " + turnWords(true) + ": zurück").c_str());
 }
 // The way back and in again, as doing it by hand: a new body.
 bool g_again = false;
@@ -239,6 +248,7 @@ void loadSettings() {
     const auto num = [&](const std::string& k, int* v, int mn, int mx) { *v = number(ini.get(k, ""), *v, mn, mx), ini.seti(k, *v); };
     const auto on = [&](const char* k, bool* v) { int n = *v; num(k, &n, 0, 1), *v = n != 0; };
     for (int a = 0; a < aCount; ++a) num(std::string("taste_") + kBinds[a].ini, &g_key[a], 0, 255), num(std::string("pad_") + kBinds[a].ini, &g_pad[a], 0, 255);
+    if (g_key[aTransform] == 0x2D) g_key[aTransform] = 0, ini.seti("taste_verwandeln", 0);  // the old default, Insert: it is VISE's
     on("polizei_reagiert", &superhuman::g_police);
     on("unverwundbar", &g_o.tough), on("druckwelle_beim_verwandeln", &g_o.transformWave), on("ohne_muetze", &g_o.noHat), on("stick_rennt", &g_o.run);
     on("autos", &f.cars), on("ansturm", &f.ram), on("koepfe", &f.heads), on("toedlich", &f.kills), on("dellen", &f.dents), on("blut", &f.blood);
@@ -273,7 +283,8 @@ void tick(double now, float dt) {
     hulkfight::In in;
     bool edge[aCount] = {};
     if (!on) for (bool& w : g_was) w = true;  // a button held as he appears has to be let go first
-    if (!on && !g_key[aTransform] && !g_pad[aTransform]) {
+    const bool asked = hulk_turn_asked();
+    if (!on && !asked && !g_key[aTransform] && !g_pad[aTransform]) {
         if (wasOn) hulkfight::reset(), restricted::ownInputs(false, false);
         wasOn = false;
         return;
@@ -288,6 +299,7 @@ void tick(double now, float dt) {
         g_was[a] = down || typing;  // held as the menu closes: let go first
     }
     transformWas = g_was[aTransform];
+    if (asked && !typing) edge[aTransform] = true;
     if (edge[aTransform]) {
         if (hulk) util::log("hulk: sight as you turn back: %s", words(look(me)).c_str());
         turnInto(!hulk);
