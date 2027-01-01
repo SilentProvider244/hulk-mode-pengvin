@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "branch": "main",
+  "mods": [],
+  "linked": [
+    {
+      "id": "hulk-mode",
+      "added": "2026-12-27T21:05:05Z",
+      "name": "Hulk Mode (Riptide port)",
+      "version": "1.26.1-pengvin.5",
+      "author": "Dev-gu (Riptide), ACDevkit (Kerosene); PengVIn port by SilentProvider244",
+      "updated": "2026-12-28T02:54:53Z",
+      "category": "Gameplay",
+      "summary": "Port of Riptide's Hulk Mode: heavy hits, super jump, ground pound, thunderclap, hurling cars.",
+      "description": "Hulk Mode from Riptide 1.26.1 by Dev-gu as a native mod of its own, without Riptide's menu and other powers. Turn into the Hulk and back at any time on foot: heavy hits, a super jump, a grab and fling, a finisher, a ground pound that becomes a dive in the air, hurling people and cars, a thunderclap and a roar. Runs next to Kerosene.",
+      "library": "libhulk_mode.so",
+      "source": "https://github.com/SilentProvider244/hulk-mode-pengvin/tree/946bb78be1c88e729c2586fb65fd916987a71d38",
+      "cxx": true,
+      "prebuilt": {
+        "repo": "SilentProvider244/hulk-mode-pengvin",
+        "tag": "v1.26.1-pengvin.5",
+        "asset": "HulkMode-1.26.1-pengvin.5.zip",
+        "sha256": "c03fbb3c4ed978c1077e7b1336abfa6e3d27496c4da59d28b40d7782f232e6f3",
+        "size": 5841176
+      },
+      "requires": [],
+      "hotkeys": "Ctrl+Shift+G or L3 + D-Pad Right to change; as the Hulk: Left Mouse/X, Space, Y, B, Z, T, G, U",
+      "notes": "Written for title build 1.0.2.1, single player. The default keyboard toggle is Ctrl+Shift+G (registered through PengVIn's hotkey list and rebindable there; an older 0x2D saved in hulk-mode.ini is migrated once); on controller, L3 + D-Pad Right can overlap select-fire (D-Pad Right on foot). The other keys only act while you are the Hulk, on foot and unarmed, and overlap with other mods while transformed (webshooters on Left Mouse/Space, florinida-fr/vi-emotes on Y, outfit-bag/vi-emotes/villain-fps/aviator on B, florinida-fr/rykers-mod on Z, select-fire/florinida-fr on T, real-florida on G, leonida-map-tracker on U); no clash while you are not the Hulk. You cannot be hurt as the Hulk. Blows from Hulk's shockwave are attributed to the player too, so the police can react; polizei_reagiert = 0 in hulk-mode.ini drops police attribution for car blasts only (pedestrian hits and finishers still attribute to the player). Keys and strength can be changed in hulk-mode.ini in the mod's data folder. Runs next to Kerosene; keys are still polled while another mod's menu that does not take window focus (such as Kerosene's) is open while transformed, so close that menu before using Hulk moves.",
+      "upstream": "https://github.com/SilentProvider244/hulk-mode-pengvin",
+      "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\"><rect width=\"48\" height=\"48\" fill=\"#2b1640\"/><path d=\"M4 42 L12 36 L18 41 L24 35 L30 41 L36 36 L44 42\" fill=\"none\" stroke=\"#c9a6ff\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M12 15 a4 4 0 0 1 6 -3 a4 4 0 0 1 6 -1 a4 4 0 0 1 6 1 a4 4 0 0 1 6 3 V25 a7 7 0 0 1 -7 7 H19 a7 7 0 0 1 -7 -7 Z\" fill=\"#5fbf3f\"/><path d=\"M18 13 V20 M24 12 V20 M30 13 V20\" stroke=\"#2f6b22\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M12 22 H27 a3 3 0 0 1 0 6 H20\" fill=\"none\" stroke=\"#2f6b22\" stroke-width=\"2.2\" stroke-linecap=\"round\"/></svg>"
+    }
+  ]
+}
